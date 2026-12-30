@@ -1,0 +1,18 @@
+{
+  "name": "مصاريفي — متابعة المصاريف",
+  "short_name": "مصاريفي",
+  "description": "تسجيل المصاريف ومتابعة الميزانية كل شهر، على تليفونك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F4F3",
+  "theme_color": "#0E7C66",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
