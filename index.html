@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0E7C66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مصاريفي">
+<title>مصاريفي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F1F4F3; --card:#FFFFFF; --ink:#0F1E1A; --muted:#6C7F79; --line:#E3EAE8;
+  --accent:#0E7C66; --accent-d:#0A6252; --accent-soft:#E1F1ED; --danger:#BE3A2B; --danger-soft:#FBEAE7;
+  --r:22px; --sh:0 1px 2px rgba(15,30,26,.05), 0 10px 24px rgba(15,30,26,.06);
+  --num:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  font-size:16px; line-height:1.5;
+  overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+#shell{display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto;position:relative;background:var(--bg)}
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:linear-gradient(180deg,#F1F4F3 60%,rgba(241,244,243,0));
+  position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.2px}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;box-shadow:0 4px 10px rgba(14,124,102,.28)}
+.brand .logo svg{width:18px;height:18px}
+.topbar .spacer{flex:1}
+.iconbtn{width:42px;height:42px;border-radius:14px;background:var(--card);display:grid;place-items:center;box-shadow:var(--sh);color:var(--ink)}
+.iconbtn svg{width:20px;height:20px}
+/* ---------- screens ---------- */
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 108px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.screen{display:none}
+.screen.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* ---------- month switcher ---------- */
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px;gap:8px}
+.monthbar .mtitle{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.mnav{display:flex;gap:6px}
+.mnav button{width:36px;height:36px;border-radius:12px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center}
+.mnav button svg{width:16px;height:16px}
+.mnav button:disabled{opacity:.35}
+/* ---------- hero card ---------- */
+.hero{background:var(--accent);color:#fff;border-radius:26px;padding:20px 20px 18px;box-shadow:0 10px 26px rgba(14,124,102,.28);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.07)}
+.hero .lbl{font-size:13px;opacity:.85;font-weight:600;letter-spacing:.2px}
+.hero .big{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin:2px 0 0;display:flex;align-items:baseline;gap:6px}
+.hero .big .cur{font-size:15px;font-weight:700;opacity:.85}
+.hero .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.22);margin:14px 0 10px;overflow:hidden}
+.hero .bar i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.hero.over .bar i{background:#FFD7D0}
+.hero .row{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;position:relative;z-index:1}
+.hero .row span{opacity:.9}
+.hero .row b{font-weight:800}
+/* ---------- cards ---------- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-top:14px}
+.card h2{margin:0 0 2px;font-size:15px;font-weight:800;letter-spacing:-.1px}
+.card .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+/* ---------- donut ---------- */
+.donutwrap{display:flex;align-items:center;gap:14px}
+.donut{width:138px;height:138px;flex:0 0 auto;position:relative}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donut .center b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px}
+.donut .center span{font-size:11px;color:var(--muted);font-weight:600}
+.legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.legend .li{display:flex;align-items:center;gap:8px;font-size:13px}
+.legend .dot{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+.legend .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#31423D;font-weight:600}
+.legend .vl{font-weight:800;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* ---------- bars ---------- */
+.bars{margin-top:6px}
+.bars svg{width:100%;height:96px;display:block;overflow:visible}
+.bars .ax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:4px;font-weight:600}
+/* ---------- transactions ---------- */
+.daygroup{margin-top:16px}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 7px;font-size:12.5px;color:var(--muted);font-weight:700}
+.dayhead b{color:#31423D;font-size:13px;font-weight:800}
+.dayhead .sum{font-variant-numeric:tabular-nums}
+.txlist{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+.tx{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;text-align:right;border-bottom:1px solid var(--line);min-height:62px}
+.tx:last-child{border-bottom:0}
+.tx:active{background:#F7FAF9}
+.tx .ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:19px;flex:0 0 auto;background:var(--accent-soft)}
+.tx .mid{flex:1;min-width:0}
+.tx .mid .t1{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .mid .t2{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.tx .amt{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px}
+/* ---------- empty ---------- */
+.empty{text-align:center;padding:26px 16px;color:var(--muted)}
+.empty .em{font-size:30px;display:block;margin-bottom:8px}
+.empty p{margin:0;font-size:13.5px;line-height:1.6}
+/* ---------- budget screen ---------- */
+.field{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field .fico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:17px;background:var(--accent-soft);flex:0 0 auto}
+.field .fname{flex:1;min-width:0}
+.field .fname .n{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field .fname .s{font-size:11.5px;color:var(--muted);margin-top:1px}
+.field input.money{
+  width:112px;text-align:left;direction:ltr;border:1px solid var(--line);background:#F8FAF9;border-radius:12px;
+  padding:9px 11px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px;
+  outline:none;transition:.15s
+}
+.field input.money:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+.field.income .fname .n{font-size:15px}
+.totalrow{display:flex;justify-content:space-between;align-items:center;padding:14px 2px 2px;font-weight:800;font-size:14.5px}
+.totalrow b{font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 2px 0}
+/* ---------- tab bar ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;max-width:520px;margin:0 auto;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:8px 18px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;color:var(--muted);font-size:11px;font-weight:700}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--accent)}
+.fab{
+  width:60px;height:60px;border-radius:22px;background:var(--accent);color:#fff;display:grid;place-items:center;
+  margin-top:-26px;box-shadow:0 8px 20px rgba(14,124,102,.42);transition:transform .12s
+}
+.fab:active{transform:scale(.94)}
+.fab svg{width:28px;height:28px}
+/* ---------- sheets ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(12,26,22,.42);z-index:40;opacity:0;pointer-events:none;transition:opacity .22s}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;
+  background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(12,26,22,.22);
+  transform:translateY(102%);transition:transform .28s cubic-bezier(.2,.9,.2,1);
+  max-height:94dvh;display:flex;flex-direction:column;
+}
+.sheet.on{transform:none}
+.sheet .grab{width:42px;height:5px;border-radius:99px;background:#DDE5E3;margin:9px auto 0;flex:0 0 auto}
+.sheet .head{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 4px;flex:0 0 auto}
+.sheet .head h3{margin:0;font-size:16px;font-weight:800}
+.sheet .body{overflow-y:auto;padding:6px 18px calc(18px + env(safe-area-inset-bottom))}
+.xbtn{width:34px;height:34px;border-radius:11px;background:#F2F5F4;display:grid;place-items:center;color:var(--muted)}
+.xbtn svg{width:16px;height:16px}
+/* ---------- add flow ---------- */
+.amtbox{text-align:center;padding:6px 0 2px}
+.amtbox .val{font-size:46px;font-weight:800;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1.15}
+.amtbox .val .cur{font-size:16px;font-weight:700;color:var(--muted);margin-inline-start:6px}
+.amtbox .val.zero{color:#C6D0CD}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.key{height:56px;border-radius:16px;background:#F2F5F4;font-size:23px;font-weight:700;display:grid;place-items:center;transition:.1s}
+.key:active{background:#E4EBE9;transform:scale(.97)}
+.key svg{width:22px;height:22px}
+.key.wide{grid-column:span 1}
+.primary{
+  width:100%;height:54px;border-radius:17px;background:var(--accent);color:#fff;font-size:16px;font-weight:800;
+  display:grid;place-items:center;margin-top:14px;transition:.15s;box-shadow:0 8px 18px rgba(14,124,102,.3)
+}
+.primary:disabled{background:#CFDAD7;box-shadow:none;color:#fff}
+.primary:active:not(:disabled){transform:scale(.985)}
+.ghost{width:100%;height:48px;border-radius:15px;background:#F2F5F4;color:var(--ink);font-size:14.5px;font-weight:700;display:grid;place-items:center;margin-top:10px}
+.ghost.danger{background:var(--danger-soft);color:var(--danger)}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:6px}
+.chip{
+  display:flex;align-items:center;gap:9px;padding:12px 12px;border-radius:16px;background:#F7FAF9;
+  border:1.5px solid var(--line);font-size:13.5px;font-weight:700;text-align:right;min-height:54px;transition:.12s
+}
+.chip:active{transform:scale(.97)}
+.chip .ce{font-size:18px;flex:0 0 auto}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-d)}
+.chip .cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pillrow{display:flex;gap:8px;margin-top:12px}
+.pill{flex:1;display:flex;align-items:center;gap:7px;padding:11px 13px;border-radius:14px;background:#F7FAF9;border:1.5px solid var(--line);font-size:13px;font-weight:700}
+.pill svg{width:17px;height:17px;color:var(--muted);flex:0 0 auto}
+.pill input{border:0;background:none;outline:none;width:100%;font-size:13px;font-weight:700}
+.pill input[type=date]{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.noteinput{width:100%;border:1.5px solid var(--line);background:#F7FAF9;border-radius:14px;padding:12px 13px;font-size:13.5px;font-weight:600;outline:none;margin-top:9px}
+.noteinput:focus{border-color:var(--accent);background:#fff}
+.steplbl{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.4px;margin:12px 0 8px}
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);
+  z-index:80;background:#12241F;color:#fff;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:14px;
+  font-size:13.5px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:.22s;max-width:calc(100% - 32px)
+}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{color:#7FE3CB;font-weight:800;font-size:13.5px}
+/* ---------- misc ---------- */
+.sep{height:1px;background:var(--line);margin:14px 0}
+.rowbtn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;text-align:right;border-bottom:1px solid var(--line);font-size:14.5px;font-weight:700}
+.rowbtn:last-child{border-bottom:0}
+.rowbtn .rico{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;font-size:17px;flex:0 0 auto}
+.rowbtn .rsub{font-size:12px;color:var(--muted);font-weight:600;margin-top:1px}
+.rowbtn svg{width:18px;height:18px;color:#B9C6C2}
+</style>
+</head>
+<body>
+<div id="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-3"/><path d="M17 12h4v4h-4a2 2 0 0 1 0-4z"/></svg></span>
+      مصاريفي
+    </div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="btnBackup" aria-label="نسخة احتياطية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0-4-4m4 4 4-4"/><path d="M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2"/></svg></button>
+  </header>
+
+  <main id="main">
+    <section class="screen on" id="scr-month">
+      <div class="monthbar">
+        <div class="mtitle" id="mtitle">—</div>
+        <div class="mnav">
+          <button id="mprev" aria-label="الشهر السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button id="mnext" aria-label="الشهر الجاي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        </div>
+      </div>
+
+      <div class="hero" id="hero">
+        <div class="lbl">صرفت الشهر ده</div>
+        <div class="big"><span id="heroSpent">0</span><span class="cur">ج.م</span></div>
+        <div class="bar"><i id="heroBar" style="width:0%"></i></div>
+        <div class="row"><span id="heroRemainLbl">فاضل من الميزانية</span><b id="heroRemain">—</b></div>
+      </div>
+
+      <div class="card">
+        <h2>فلوسك رايحة فين</h2>
+        <p class="sub" id="donutSub">حسب التصنيف</p>
+        <div class="donutwrap">
+          <div class="donut">
+            <svg viewBox="0 0 120 120" id="donutSvg"></svg>
+            <div class="center"><b id="donutTop">—</b><span>أكبر تصنيف</span></div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>الصرف اليومي</h2>
+        <p class="sub" id="barsSub">كل يوم في الشهر</p>
+        <div class="bars">
+          <svg id="barsSvg" viewBox="0 0 320 88" preserveAspectRatio="none"></svg>
+          <div class="ax"><span>1</span><span id="axMid">15</span><span id="axEnd">30</span></div>
+        </div>
+      </div>
+
+      <div id="txwrap"></div>
+    </section>
+
+    <section class="screen" id="scr-budget">
+      <div class="card" style="margin-top:2px">
+        <h2>الدخل الشهري</h2>
+        <p class="sub">اللي بيوصلك في الشهر</p>
+        <div class="field income">
+          <div class="fico">💰</div>
+          <div class="fname"><div class="n">الدخل</div><div class="s">بيساعدك تعرف بتوفر كام</div></div>
+          <input class="money" id="incomeInput" type="number" inputmode="decimal" placeholder="0">
+        </div>
+      </div>
+      <div class="card">
+        <h2>ميزانية كل تصنيف</h2>
+        <p class="sub">اكتب اللي عايز تصرفه في الشهر لكل حاجة</p>
+        <div id="budgetFields"></div>
+        <div class="totalrow"><span>إجمالي الميزانية</span><b id="budgetTotal">0 ج.م</b></div>
+      </div>
+      <p class="hint">الميزانية دي هي اللي اللوحة بتحسب عليها الفاضل والنسبة. تقدر تغيرها في أي وقت.</p>
+      <button class="primary" id="saveBudget">حفظ الميزانية</button>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab on" data-scr="month">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      الشهر
+    </button>
+    <button class="fab" id="fabAdd" aria-label="مصروف جديد">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="tab" data-scr="budget">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9V3z"/></svg>
+      الميزانية
+    </button>
+  </nav>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="sheet" id="sheetAdd">
+  <div class="grab"></div>
+  <div class="head"><h3>مصروف جديد</h3><button class="xbtn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="body">
+    <div id="stepAmount">
+      <div class="amtbox"><div class="val zero" id="amtVal">0<span class="cur">ج.م</span></div></div>
+      <div class="keypad" id="keypad"></div>
+      <button class="primary" id="nextStep" disabled>التالي</button>
+    </div>
+    <div id="stepCat" style="display:none">
+      <div class="amtbox" id="amtBox2" role="button" tabindex="0"><div class="val" id="amtVal2">0<span class="cur">ج.م</span></div><div style="font-size:11.5px;color:#9AAAA5;font-weight:700;margin-top:2px">دوس على المبلغ تعدّله</div></div>
+      <div class="pillrow">
+        <label class="pill"><input type="date" id="addDate"></label>
+      </div>
+      <div class="steplbl">اختار التصنيف</div>
+      <div class="chips" id="chips"></div>
+      <input class="noteinput" id="addNote" placeholder="ملاحظة (اختياري)" autocomplete="off">
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetEdit">
+  <div class="grab"></div>
+  <div class="head"><h3>تعديل المصروف</h3><button class="xbtn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="body">
+    <div class="pillrow" style="margin-top:2px">
+      <label class="pill"><span style="font-weight:800;color:var(--muted)">ج.م</span><input type="number" inputmode="decimal" id="edAmount" style="text-align:left;direction:ltr;font-size:18px;font-weight:800"></label>
+      <label class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7 3v3M17 3v3M4 9h16"/><rect x="4" y="5" width="16" height="16" rx="2"/></svg><input type="date" id="edDate"></label>
+    </div>
+    <div class="steplbl">التصنيف</div>
+    <div class="chips" id="edChips"></div>
+    <input class="noteinput" id="edNote" placeholder="ملاحظة (اختياري)">
+    <button class="primary" id="edSave">حفظ التعديل</button>
+    <button class="ghost danger" id="edDelete">امسح المصروف</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheetBackup">
+  <div class="grab"></div>
+  <div class="head"><h3>النسخة الاحتياطية</h3><button class="xbtn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="body">
+    <p class="sub" style="margin:0 0 10px">بياناتك محفوظة على تليفونك بس. اعمل نسخة كل فترة عشان لو غيّرت التليفون.</p>
+    <button class="rowbtn" id="expJson"><span class="rico">📄</span><span style="flex:1">تصدير نسخة (JSON)<div class="rsub">ملف تحتفظ بيه وترجّع منه</div></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="rowbtn" id="expCsv"><span class="rico">📊</span><span style="flex:1">تصدير Excel / CSV<div class="rsub">تفتحه في إكسل أو شيتس</div></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="rowbtn" id="impBtn"><span class="rico">📥</span><span style="flex:1">استيراد نسخة<div class="rsub">اختار ملف JSON كنت صدّرته</div></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <button class="rowbtn" id="wipeBtn"><span class="rico">🗑️</span><span style="flex:1;color:var(--danger)">امسح كل البيانات<div class="rsub">مش بيرجع بعد كده</div></span></button>
+    <p class="hint" id="statLine"></p>
+  </div>
+</div>
+
+<div id="toast"><span id="toastMsg"></span><button id="toastAct" hidden>تراجع</button></div>
+<script>
+(function(){
+"use strict";
+var CATS=[
+ {id:'food',n:'أكل وشرب',e:'🍽️',c:'#0E7C66'},
+ {id:'transport',n:'مواصلات',e:'🚌',c:'#2E8BC0'},
+ {id:'bills',n:'فواتير (كهربا ونت)',s:'فواتير',e:'💡',c:'#E4A11B'},
+ {id:'mobile',n:'موبايل',e:'📱',c:'#8E6CC9'},
+ {id:'rent',n:'إيجار',e:'🏠',c:'#C8553D'},
+ {id:'health',n:'صحة',e:'🩺',c:'#3AA6A0'},
+ {id:'clothes',n:'ملابس',e:'👕',c:'#D96C9A'},
+ {id:'home',n:'مصاريف البيت',s:'البيت',e:'🧺',c:'#7A8B99'},
+ {id:'edu',n:'تعليم',e:'📚',c:'#4E7AC7'},
+ {id:'fun',n:'ترفيه',e:'🎬',c:'#E07A3F'},
+ {id:'gifts',n:'هدايا وصدقات',s:'هدايا',e:'🎁',c:'#9B7E46'},
+ {id:'work',n:'شغل',e:'💼',c:'#556B5B'},
+ {id:'other',n:'أخرى',e:'✨',c:'#8C8C8C'}
+];
+var AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var DAYS=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var KEY='masareefi.v1';
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function load(){
+  try{var r=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(r&&typeof r==='object')return{income:Number(r.income)||0,budgets:r.budgets||{},tx:Array.isArray(r.tx)?r.tx:[]};
+  }catch(e){}
+  return{income:0,budgets:{},tx:[]};
+}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('مش قادر يحفظ البيانات')}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseISO(s){var p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function todayISO(){return iso(new Date())}
+function fmt(n){var v=Math.round((Number(n)||0)*100)/100;return v.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:Number.isInteger(v)?0:2})}
+function money(n){return fmt(n)+' ج.م'}
+function cat(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i];return CATS[CATS.length-1]}
+function budTotal(){var t=0;CATS.forEach(function(c){t+=Number(S.budgets[c.id])||0});return t}
+var view=new Date();view.setDate(1);
+var editId=null,addAmount='',addCat=null;
+
+/* ---------- month maths ---------- */
+function txInMonth(y,m){
+  return S.tx.filter(function(t){var d=parseISO(t.date);return d.getFullYear()===y&&d.getMonth()===m});
+}
+function byCat(list){
+  var o={};list.forEach(function(t){o[t.cat]=(o[t.cat]||0)+(Number(t.amount)||0)});return o;
+}
+
+/* ---------- toast ---------- */
+var toastT=null,undoFn=null;
+function toast(msg,undo){
+  $('#toastMsg').textContent=msg;
+  var b=$('#toastAct');
+  undoFn=undo||null;
+  if(undo){b.hidden=false;b.onclick=function(){undoFn&&undoFn();hideToast()}}else{b.hidden=true;b.onclick=null}
+  $('#toast').classList.add('on');
+  clearTimeout(toastT);
+  toastT=setTimeout(hideToast,undo?5000:2200);
+}
+function hideToast(){$('#toast').classList.remove('on')}
+
+/* ---------- month screen ---------- */
+function renderMonth(){
+  var y=view.getFullYear(),m=view.getMonth();
+  $('#mtitle').textContent=AR_M[m]+' '+y;
+  var list=txInMonth(y,m);
+  var spent=list.reduce(function(a,t){return a+(Number(t.amount)||0)},0);
+  var bud=budTotal();
+  $('#heroSpent').textContent=fmt(spent);
+  var hero=$('#hero');
+  if(bud>0){
+    var pct=Math.round(spent/bud*100);
+    $('#heroBar').style.width=Math.min(100,pct)+'%';
+    $('#heroRemainLbl').textContent=spent>bud?'زيادة عن الميزانية':'فاضل من الميزانية';
+    $('#heroRemain').textContent=fmt(Math.abs(bud-spent))+' ج.م';
+    hero.classList.toggle('over',spent>bud);
+  }else{
+    $('#heroBar').style.width='0%';
+    $('#heroRemainLbl').textContent='لسه مفيش ميزانية';
+    $('#heroRemain').textContent='اضبطها من التاب التاني';
+    hero.classList.remove('over');
+  }
+  renderDonut(list,spent);
+  renderBars(y,m,list,bud);
+  renderTx(list);
+}
+
+function renderDonut(list,spent){
+  var o=byCat(list);
+  var rows=CATS.map(function(c){return{c:c,v:o[c.id]||0}}).filter(function(r){return r.v>0}).sort(function(a,b){return b.v-a.v});
+  var svg=$('#donutSvg');
+  var C=2*Math.PI*44;
+  if(!rows.length){
+    svg.innerHTML='<circle cx="60" cy="60" r="44" fill="none" stroke="#EDF2F0" stroke-width="18"/>';
+    $('#donutTop').textContent='—';
+    $('#legend').innerHTML='<div class="li"><span class="nm" style="color:#93A6A1">مفيش مصاريف الشهر ده</span></div>';
+    $('#donutSub').textContent='حسب التصنيف';
+    return;
+  }
+  var html='',acc=0;
+  rows.forEach(function(r){
+    var len=r.v/spent*C;
+    html+='<circle cx="60" cy="60" r="44" fill="none" stroke="'+r.c.c+'" stroke-width="18" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'" stroke-linecap="butt"/>';
+    acc+=len;
+  });
+  svg.innerHTML=html;
+  var top=rows[0];
+  $('#donutTop').textContent=Math.round(top.v/spent*100)+'%';
+  var centerSpan=document.querySelector('.donut .center span');
+  if(centerSpan)centerSpan.textContent=(top.c.s||top.c.n);
+  var max=rows.length>4?4:rows.length;
+  var lh='';
+  for(var i=0;i<max;i++){
+    lh+='<div class="li"><span class="dot" style="background:'+rows[i].c.c+'"></span><span class="nm">'+(rows[i].c.s||rows[i].c.n)+'</span><span class="vl">'+fmt(rows[i].v)+'</span></div>';
+  }
+  if(rows.length>4){
+    var rest=rows.slice(4).reduce(function(a,r){return a+r.v},0);
+    lh+='<div class="li"><span class="dot" style="background:#CFD9D6"></span><span class="nm">باقي التصنيفات</span><span class="vl">'+fmt(rest)+'</span></div>';
+  }
+  $('#legend').innerHTML=lh;
+  $('#donutSub').textContent=rows.length+' تصنيف · '+list.length+' حركة';
+}
+
+function renderBars(y,m,list,bud){
+  var days=new Date(y,m+1,0).getDate();
+  var per=new Array(days+1).fill(0);
+  list.forEach(function(t){var d=parseISO(t.date).getDate();per[d]+=Number(t.amount)||0});
+  var max=0;for(var i=1;i<=days;i++)if(per[i]>max)max=per[i];
+  var dailyBud=bud>0?bud/days:0;
+  if(dailyBud>max)max=dailyBud;
+  if(max<=0)max=1;
+  var W=320,H=88,gap=days>28?2.2:2.6,bw=(W-gap*(days-1))/days;
+  var today=new Date(),isThis=today.getFullYear()===y&&today.getMonth()===m;
+  var s='';
+  if(dailyBud>0){
+    var dy=H-(dailyBud/max)*H;
+    s+='<line x1="0" y1="'+dy.toFixed(1)+'" x2="'+W+'" y2="'+dy.toFixed(1)+'" stroke="#C3D6D1" stroke-width="1" stroke-dasharray="3 3"/>';
+  }
+  for(var d=1;d<=days;d++){
+    var x=W-bw-(d-1)*(bw+gap);
+    var h=per[d]>0?Math.max(3,(per[d]/max)*(H-4)):1.5;
+    var isT=isThis&&today.getDate()===d;
+    var fill=per[d]>0?(isT?'#0E7C66':'#9CC8BE'):'#E6EDEB';
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+(bw/2).toFixed(1)+'" fill="'+fill+'"/>';
+  }
+  $('#barsSvg').innerHTML=s;
+  $('#axMid').textContent=Math.round(days/2);
+  $('#axEnd').textContent=days;
+  var active=0,maxDay=0;
+  for(var k=1;k<=days;k++){if(per[k]>0)active++;if(per[k]>maxDay)maxDay=per[k];}
+  $('#barsSub').textContent=active?('صرفت في '+active+' يوم · أعلى يوم '+fmt(maxDay)+' ج.م'):'مفيش صرف مسجل الشهر ده';
+}
+
+function renderTx(list){
+  var wrap=$('#txwrap');
+  if(!list.length){
+    wrap.innerHTML='<div class="empty"><span class="em">🧾</span><p>مفيش مصاريف مسجلة الشهر ده.<br>دوس على الزرار الأخضر وابدأ سجّل.</p></div>';
+    return;
+  }
+  var groups={};
+  list.forEach(function(t){(groups[t.date]=groups[t.date]||[]).push(t)});
+  var keys=Object.keys(groups).sort().reverse();
+  var today=todayISO(),yest=iso(new Date(Date.now()-864e5));
+  var h='';
+  keys.forEach(function(k){
+    var items=groups[k].slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+    var sum=items.reduce(function(a,t){return a+(Number(t.amount)||0)},0);
+    var d=parseISO(k);
+    var lbl=k===today?'النهاردة':(k===yest?'امبارح':DAYS[d.getDay()]+' '+d.getDate()+' '+AR_M[d.getMonth()]);
+    h+='<div class="daygroup"><div class="dayhead"><b>'+lbl+'</b><span class="sum">'+fmt(sum)+' ج.م</span></div><div class="txlist">';
+    items.forEach(function(t){
+      var c=cat(t.cat);
+      var sub=t.note?t.note:c.n;
+      h+='<button class="tx" data-id="'+t.id+'"><span class="ico" style="background:'+c.c+'1A">'+c.e+'</span><span class="mid"><div class="t1">'+esc(c.n)+'</div><div class="t2">'+esc(sub)+'</div></span><span class="amt">'+fmt(t.amount)+'</span></button>';
+    });
+    h+='</div></div>';
+  });
+  wrap.innerHTML=h;
+  $$('#txwrap .tx').forEach(function(b){b.onclick=function(){openEdit(b.getAttribute('data-id'))}});
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+
+/* ---------- budget screen ---------- */
+function renderBudget(){
+  $('#incomeInput').value=S.income?S.income:'';
+  var y=view.getFullYear(),m=view.getMonth(),spent=byCat(txInMonth(y,m));
+  var h='';
+  CATS.forEach(function(c){
+    var b=Number(S.budgets[c.id])||0,sp=spent[c.id]||0;
+    var sub=b>0?('صرفت '+fmt(sp)+' من '+fmt(b)):'مش محدد';
+    h+='<div class="field"><div class="fico" style="background:'+c.c+'1A">'+c.e+'</div><div class="fname"><div class="n">'+esc(c.n)+'</div><div class="s">'+sub+'</div></div><input class="money" type="number" inputmode="decimal" data-b="'+c.id+'" value="'+(b||'')+'" placeholder="0"></div>';
+  });
+  $('#budgetFields').innerHTML=h;
+  $('#budgetTotal').textContent=money(budTotal());
+  $$('#budgetFields input').forEach(function(inp){
+    inp.oninput=function(){
+      var v=Number(inp.value)||0;
+      if(v>0)S.budgets[inp.getAttribute('data-b')]=v;else delete S.budgets[inp.getAttribute('data-b')];
+      $('#budgetTotal').textContent=money(budTotal());
+    };
+  });
+}
+/* ---------- sheets ---------- */
+function openSheet(sel){closeSheets();$('#backdrop').classList.add('on');$(sel).classList.add('on')}
+function closeSheets(){$$('.sheet').forEach(function(s){s.classList.remove('on')});$('#backdrop').classList.remove('on')}
+$('#backdrop').onclick=closeSheets;
+$$('[data-close]').forEach(function(b){b.onclick=closeSheets});
+
+/* ---------- keypad ---------- */
+var KEYPAD=['1','2','3','4','5','6','7','8','9','.','0','del'];
+function buildKeypad(){
+  var h='';
+  KEYPAD.forEach(function(k){
+    if(k==='del')h+='<button class="key" data-k="del" aria-label="مسح"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3 12l6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></svg></button>';
+    else h+='<button class="key" data-k="'+k+'">'+k+'</button>';
+  });
+  $('#keypad').innerHTML=h;
+  $$('#keypad .key').forEach(function(b){b.onclick=function(){pressKey(b.getAttribute('data-k'))}});
+}
+function groupNum(s){
+  var p=String(s).split('.'),i=p[0],d=p.length>1?p[1]:null;
+  i=i.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return d===null?i:i+'.'+d;
+}
+function pressKey(k){
+  if(k==='del'){addAmount=addAmount.slice(0,-1)}
+  else if(k==='.'){if(addAmount.indexOf('.')<0)addAmount=(addAmount||'0')+'.'}
+  else{
+    if(addAmount.indexOf('.')>=0&&addAmount.split('.')[1].length>=2)return;
+    if(addAmount==='0')addAmount=k;else addAmount+=k;
+    if(addAmount.replace('.','').length>8)addAmount=addAmount.slice(0,addAmount.length-1);
+  }
+  paintAmount();
+}
+function paintAmount(){
+  var v=addAmount||'0';
+  var el=$('#amtVal');
+  el.innerHTML=groupNum(v)+(v.slice(-1)==='.'?'.':'')+'<span class="cur">ج.م</span>';
+  el.classList.toggle('zero',!(Number(addAmount)>0));
+  $('#nextStep').disabled=!(Number(addAmount)>0);
+  if($('#amtVal2'))$('#amtVal2').innerHTML=groupNum(v)+'<span class="cur">ج.م</span>';
+}
+function resetAdd(){
+  addAmount='';addCat=null;
+  $('#addNote').value='';
+  $('#addDate').value=todayISO();
+  $('#stepCat').style.display='none';
+  $('#stepAmount').style.display='block';
+  paintAmount();
+  $$('#chips .chip').forEach(function(c){c.classList.remove('sel')});
+}
+function buildChips(host,onTap){
+  var h='';
+  CATS.forEach(function(c){h+='<button class="chip" data-c="'+c.id+'"><span class="ce">'+c.e+'</span><span class="cn">'+esc(c.n)+'</span></button>'});
+  host.innerHTML=h;
+  Array.prototype.slice.call(host.querySelectorAll('.chip')).forEach(function(b){b.onclick=function(){onTap(b.getAttribute('data-c'),b)}});
+}
+function openAdd(){
+  resetAdd();
+  openSheet('#sheetAdd');
+}
+function gotoStep2(){
+  if(!(Number(addAmount)>0))return;
+  paintAmount();
+  $('#stepAmount').style.display='none';
+  $('#stepCat').style.display='block';
+}
+function saveNew(catId){
+  var amt=Number(addAmount);
+  if(!(amt>0))return;
+  var t={id:uid(),date:$('#addDate').value||todayISO(),amount:Math.round(amt*100)/100,cat:catId,note:($('#addNote').value||'').trim(),ts:Date.now()};
+  S.tx.push(t);save();
+  var d=parseISO(t.date);view=new Date(d.getFullYear(),d.getMonth(),1);
+  renderMonth();renderBudget();closeSheets();
+  resetAdd();
+  toast('اتسجل ✓ '+money(t.amount),function(){
+    S.tx=S.tx.filter(function(x){return x.id!==t.id});save();renderMonth();renderBudget();toast('اتشال');
+  });
+}
+
+/* ---------- edit ---------- */
+var edCat=null;
+function openEdit(id){
+  var t=null;S.tx.forEach(function(x){if(x.id===id)t=x});
+  if(!t)return;
+  editId=id;edCat=t.cat;
+  $('#edAmount').value=t.amount;
+  $('#edDate').value=t.date;
+  $('#edNote').value=t.note||'';
+  $$('#edChips .chip').forEach(function(c){c.classList.toggle('sel',c.getAttribute('data-c')===t.cat)});
+  openSheet('#sheetEdit');
+}
+$('#edSave').onclick=function(){
+  var t=null;S.tx.forEach(function(x){if(x.id===editId)t=x});
+  if(!t)return closeSheets();
+  var amt=Number($('#edAmount').value);
+  if(!(amt>0)){toast('اكتب المبلغ');return}
+  t.amount=Math.round(amt*100)/100;
+  t.date=$('#edDate').value||t.date;
+  t.note=($('#edNote').value||'').trim();
+  t.cat=edCat||t.cat;
+  save();
+  var d=parseISO(t.date);view=new Date(d.getFullYear(),d.getMonth(),1);
+  renderMonth();renderBudget();closeSheets();toast('اتحفظ التعديل');
+};
+$('#edDelete').onclick=function(){
+  var t=null;S.tx.forEach(function(x){if(x.id===editId)t=x});
+  if(!t)return closeSheets();
+  var backup=JSON.parse(JSON.stringify(t));
+  S.tx=S.tx.filter(function(x){return x.id!==editId});save();
+  renderMonth();renderBudget();closeSheets();
+  toast('اتشال المصروف',function(){S.tx.push(backup);save();renderMonth();renderBudget();toast('رجع تاني')});
+};
+
+/* ---------- budget ---------- */
+$('#incomeInput').oninput=function(){S.income=Number($('#incomeInput').value)||0};
+$('#saveBudget').onclick=function(){
+  S.income=Number($('#incomeInput').value)||0;
+  save();renderMonth();
+  toast('الميزانية اتحفظت ✓');
+};
+
+/* ---------- backup ---------- */
+function dl(name,text,type){
+  var blob=new Blob([text],{type:type||'application/octet-stream'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+function stamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+$('#expJson').onclick=function(){
+  dl('masareefi-'+stamp()+'.json',JSON.stringify(S,null,2),'application/json');
+  toast('نزلت النسخة');
+};
+$('#expCsv').onclick=function(){
+  var rows=[['التاريخ','التصنيف','المبلغ','ملاحظة']];
+  S.tx.slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(t){
+    rows.push([t.date,cat(t.cat).n,t.amount,(t.note||'').replace(/,/g,'،')]);
+  });
+  var csv=rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  dl('masareefi-'+stamp()+'.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+  toast('نزل ملف CSV');
+};
+$('#impBtn').onclick=function(){$('#impFile').click()};
+$('#impFile').onchange=function(e){
+  var f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var data=JSON.parse(r.result);
+      if(!data||!Array.isArray(data.tx))throw 0;
+      var have={};S.tx.forEach(function(t){have[t.id]=1});
+      var added=0;
+      data.tx.forEach(function(t){
+        if(!t||!t.date||!(Number(t.amount)>0))return;
+        var id=t.id||uid();
+        if(have[id])return;
+        S.tx.push({id:id,date:t.date,amount:Number(t.amount),cat:cat(t.cat).id,note:t.note||'',ts:t.ts||0});
+        have[id]=1;added++;
+      });
+      if(data.budgets&&typeof data.budgets==='object'){CATS.forEach(function(c){if(Number(data.budgets[c.id])>0)S.budgets[c.id]=Number(data.budgets[c.id])})}
+      if(Number(data.income)>0)S.income=Number(data.income);
+      save();renderAll();closeSheets();
+      toast('اتضاف '+added+' حركة');
+    }catch(err){toast('الملف مش مناسب')}
+  };
+  r.readAsText(f);
+  e.target.value='';
+};
+var wipeArmed=false;
+$('#wipeBtn').onclick=function(){
+  var b=this;
+  if(!wipeArmed){
+    wipeArmed=true;
+    b.querySelector('span[style]').firstChild.nodeValue='متأكد؟ دوس تاني للمسح';
+    setTimeout(function(){wipeArmed=false;b.querySelector('span[style]').firstChild.nodeValue='امسح كل البيانات'},4000);
+    return;
+  }
+  wipeArmed=false;
+  S={income:0,budgets:{},tx:[]};save();renderAll();closeSheets();toast('اتمسح كله');
+};
+$('#btnBackup').onclick=function(){
+  $('#statLine').textContent='عندك '+S.tx.length+' حركة مسجلة على التليفون ده.';
+  openSheet('#sheetBackup');
+};
+
+/* ---------- nav ---------- */
+$$('.tab').forEach(function(b){
+  b.onclick=function(){
+    var s=b.getAttribute('data-scr');
+    $$('.tab').forEach(function(x){x.classList.toggle('on',x===b)});
+    $$('.screen').forEach(function(x){x.classList.toggle('on',x.id==='scr-'+s)});
+    $('#main').scrollTop=0;
+  };
+});
+$('#fabAdd').onclick=openAdd;
+$('#nextStep').onclick=gotoStep2;
+$('#amtBox2').onclick=function(){$('#stepCat').style.display='none';$('#stepAmount').style.display='block'};
+$('#mprev').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);renderMonth();renderBudget()};
+$('#mnext').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);renderMonth();renderBudget()};
+function capNext(){
+  var now=new Date();
+  $('#mnext').disabled=(view.getFullYear()>now.getFullYear())||(view.getFullYear()===now.getFullYear()&&view.getMonth()>=now.getMonth());
+}
+function renderAll(){capNext();renderMonth();renderBudget()}
+
+/* ---------- boot ---------- */
+buildKeypad();
+buildChips($('#chips'),function(id){saveNew(id)});
+buildChips($('#edChips'),function(id,b){
+  edCat=id;
+  $$('#edChips .chip').forEach(function(c){c.classList.toggle('sel',c===b)});
+});
+paintAmount();
+$('#addDate').value=todayISO();
+renderAll();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+}
+})();
+</script>
+</body>
+</html>
